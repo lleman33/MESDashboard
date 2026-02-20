@@ -1,0 +1,67 @@
+# Project Plan 
+
+## Project Overview 
+** What are we building? **
+(short description of the goal and who it is for)
+
+**Non-goals / Out of Scope**
+- 
+- 
+
+---
+
+## Milestones
+> Only one milestone may be active at a time.
+
+### Milestone 1 — Project Setup
+**Goal:**  
+Confirm requirements, tech stack, and success criteria.
+
+**Deliverables:**
+- Clarified requirements
+- Agreed constraints
+- Updated PROGRESS.md
+
+---
+
+### Milestone 2 — Data / Structure
+**Goal:**  
+Define data models, file structure, or core architecture.
+
+**Deliverables:**
+- Schemas / structures defined
+- Sample data (if applicable)
+- Updated PROGRESS.md
+
+---
+
+### Milestone 3 — Core Functionality
+**Goal:**  
+Implement the primary feature(s).
+
+**Deliverables:**
+- Core features working
+- Basic error handling
+- Updated PROGRESS.md
+
+---
+
+### Milestone 4 — Polish & Validation
+**Goal:**  
+Refine UX, edge cases, and correctness.
+
+**Deliverables:**
+- UX improvements
+- Edge cases handled
+- Updated PROGRESS.md
+
+---
+
+### Milestone 5 — Wrap-up
+**Goal:**  
+Finalize documentation and ensure repo is clean.
+
+**Deliverables:**
+- README updated
+- PROGRESS.md finalized
+- Final commit

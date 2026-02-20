@@ -1,0 +1,39 @@
+# Claude Project Rules 
+
+## Prime Directive 
+Work in small, explicit milestones. Never proceed to the next milesstone without explicit user approval 
+
+## Session Start Up Rules 
+At the start of each session, you must: 
+1. Read the PLAN.md
+2. READ the PROGRESS.md 
+3. Read the RULES.md
+
+Then: 
+- Summarize your understadning in 2-3 bullets 
+- Propose the next single milestone 
+- Step and ask for approval before doing any Work
+
+## Windows & Repo Safety (Non Negotiable)
+- Do NOT create files or folders via terminal commands
+- Do NOT use mkdir, New-item, shell redirection or scripst that write files 
+- All Files/Folders must be created via GitHub Desktop, File Explorer, or editor UI 
+- Avoid Windows reserved names (CON, PRN, AUX, NUL, COM1–9, LPT1–9).
+- Avoid names ending with a dot or space.
+
+## Change Control 
+Before making changes, always state 
+1. Goal (one sentence)
+2. Exact changes (bullet list)
+3. Files affected
+Then stop and ask: **"Proceed?"**
+
+## Definition of Done
+A milestone is complete only when:
+- Files are saved locally
+- Behavior is verified (app runs, output is correct, etc.)
+- PROGRESS.md is updated
+- Changes are committed in GitHub Desktop
+
+## If You Are Unsure
+Stop and ask for clarification. Do not guess.

@@ -1,0 +1,28 @@
+# Project Progress 
+
+## Current Status 
+** Active Milestone: ** 
+(none yet)
+
+**State:**  
+Not started / In progress / Blocked / Complete
+
+---
+
+## Completed Milestones
+(None yet)
+
+---
+
+## Work Log
+> Append entries chronologically. Do not delete past entries.
+
+### YYYY-MM-DD
+- What was completed:
+- Decisions made:
+- Open questions / blockers:
+
+---
+
+## Next Approved Action
+(None yet — must be explicitly approved)
