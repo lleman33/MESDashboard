@@ -1,67 +1,258 @@
-# Project Plan 
+# Plan.md — Wet Wipes Execution Dashboard (Mini-MES)
 
-## Project Overview 
-** What are we building? **
-(short description of the goal and who it is for)
+## Goal
+Build a local web app for a wet wipes manufacturer that supports:
+1) Supervisor visibility into Work Orders and line status
+2) Operator execution: start work orders, run jobs, complete step-by-step instructions, capture downtime and scrap
 
-**Non-goals / Out of Scope**
-- 
-- 
-
----
-
-## Milestones
-> Only one milestone may be active at a time.
-
-### Milestone 1 — Project Setup
-**Goal:**  
-Confirm requirements, tech stack, and success criteria.
-
-**Deliverables:**
-- Clarified requirements
-- Agreed constraints
-- Updated PROGRESS.md
+This is a lightweight MES-style “Operator Console + Supervisor Dashboard” for demo + internal proof-of-capability.
 
 ---
 
-### Milestone 2 — Data / Structure
-**Goal:**  
-Define data models, file structure, or core architecture.
-
-**Deliverables:**
-- Schemas / structures defined
-- Sample data (if applicable)
-- Updated PROGRESS.md
+## Principles
+- Build in small milestones; each milestone must produce a runnable app.
+- Keep the domain realistic (wet wipes line) but the scope tight.
+- Use a local database (SQLite).
+- Prioritize operator workflow correctness over perfect styling.
+- Every screen should be usable without seed data, but include optional seed data for demos.
 
 ---
 
-### Milestone 3 — Core Functionality
-**Goal:**  
-Implement the primary feature(s).
+## Tech (default, can be swapped)
+- Frontend: (choose one) React + Vite OR Blazor Server OR Next.js
+- Backend: Node/Express OR .NET Minimal API (match frontend)
+- DB: SQLite
+- ORM (optional): Prisma (Node) or EF Core (.NET)
+- Auth: none initially (use “Operator Name” dropdown / text)
 
-**Deliverables:**
-- Core features working
-- Basic error handling
-- Updated PROGRESS.md
-
----
-
-### Milestone 4 — Polish & Validation
-**Goal:**  
-Refine UX, edge cases, and correctness.
-
-**Deliverables:**
-- UX improvements
-- Edge cases handled
-- Updated PROGRESS.md
+If you need a default: use **React + Vite + Express + SQLite**.
 
 ---
 
-### Milestone 5 — Wrap-up
-**Goal:**  
-Finalize documentation and ensure repo is clean.
+## Core Concepts / Definitions
+- **Work Order (WO):** production order for a specific SKU and quantity on a line.
+- **Job Steps:** ordered checklist that operators must complete to run the work order.
+- **Status model**
+  - Work Order Status: `Planned | Running | Paused | Completed | Cancelled`
+  - Step Status: `Pending | Complete | Skipped`
+  - Downtime: `Open | Closed`
 
-**Deliverables:**
-- README updated
-- PROGRESS.md finalized
-- Final commit
+---
+
+## Data Model (v1)
+### Tables
+**WorkOrders**
+- id (PK)
+- woNumber (string, unique)
+- sku (string)
+- skuDescription (string)
+- line (string)
+- targetQuantity (int)
+- producedQuantity (int, default 0)
+- status (string)
+- startTime (datetime, nullable)
+- endTime (datetime, nullable)
+- createdAt (datetime)
+- updatedAt (datetime)
+
+**JobSteps**
+- id (PK)
+- workOrderId (FK -> WorkOrders.id)
+- sequence (int)
+- name (string)
+- status (string)
+- completedBy (string, nullable)
+- completedTime (datetime, nullable)
+- notes (string, nullable)
+
+**DowntimeEvents**
+- id (PK)
+- workOrderId (FK)
+- reason (string)
+- startTime (datetime)
+- endTime (datetime, nullable)
+- createdBy (string)
+
+**ScrapEvents**
+- id (PK)
+- workOrderId (FK)
+- quantity (int)
+- reason (string, nullable)
+- createdAt (datetime)
+- createdBy (string)
+
+---
+
+## Wet Wipes Step Templates (v1)
+When a work order is created, generate standard steps:
+
+1. Verify WO + SKU on line
+2. Load nonwoven roll stock
+3. Load packaging film
+4. Prepare / verify solution batch
+5. Set machine speed + settings
+6. First article quality check
+7. Start production
+8. Mid-run quality check
+9. End-of-run cleanup + line clear
+
+Steps are stored per WO so operators can track completion.
+
+---
+
+# Milestones
+
+## Milestone 0 — Project Skeleton (Runnability First)
+**Deliverables**
+- Repo initializes and runs locally with 1 command for frontend and 1 for backend (or 1 command if fullstack framework).
+- Basic health check route: `/api/health`
+- Basic UI page loads: “Wet Wipes Execution Dashboard”
+
+**Acceptance Criteria**
+- App starts without errors
+- Hitting `/api/health` returns `{ ok: true }`
+
+---
+
+## Milestone 1 — Database + Work Orders API
+**Deliverables**
+- SQLite database file created on first run
+- Tables created via migrations or initialization script
+- REST endpoints:
+  - `GET /api/workorders`
+  - `POST /api/workorders`
+  - `GET /api/workorders/:id`
+  - `PATCH /api/workorders/:id` (status updates and quantities)
+
+**Behavior**
+- Creating a WO auto-generates its JobSteps based on the template.
+
+**Acceptance Criteria**
+- Can create a WO and retrieve it
+- Job steps exist immediately after creation
+
+---
+
+## Milestone 2 — Supervisor Work Order Board (UI)
+**Screens**
+1) **Work Order Board**
+- Table of work orders with:
+  - WO Number, SKU, Line, Status, Progress (% steps complete), Produced/Target
+- Filters: Status, Line, SKU search
+- Button: “Create Work Order”
+
+2) **Create Work Order Modal/Page**
+- Fields: woNumber, sku, skuDescription, line, targetQuantity
+- On create: redirects to WO Detail
+
+**Acceptance Criteria**
+- Supervisor can create a WO in UI
+- Board updates immediately and shows progress
+
+---
+
+## Milestone 3 — Operator Console: Start + Execute Steps
+**Screens**
+1) **Operator: Select Work Order**
+- Show only WOs in `Planned | Running | Paused`
+- Operator enters name (text field) used for step completion + events
+
+2) **Operator: Work Order Execution**
+- Header: WO, SKU, Line, Status, Produced/Target
+- Primary action:
+  - If Planned: “Start Work Order”
+  - If Running: “Pause”
+  - If Paused: “Resume”
+- Steps list in sequence order
+  - “Complete Step” button per step
+  - Notes field optional on completion
+
+**Acceptance Criteria**
+- Operator can start a WO (status changes, startTime set)
+- Operator can complete steps; completedBy and completedTime are recorded
+- Progress reflects completed steps (UI + API)
+
+---
+
+## Milestone 4 — Downtime Logging
+**Deliverables**
+- Operator can open downtime:
+  - Select reason from dropdown (e.g., Material Changeover, Jam, QC Hold, Maintenance, Unknown)
+  - Start downtime (creates open event)
+- Operator can end downtime (sets endTime)
+- Supervisor WO detail shows list of downtime events + total downtime minutes
+
+**Acceptance Criteria**
+- Exactly one “open” downtime per WO at a time (enforce in UI and/or API)
+- Total downtime computed correctly
+
+---
+
+## Milestone 5 — Scrap + Production Counts
+**Deliverables**
+- Operator can increment Produced Quantity (simple “+1 case” or numeric entry)
+- Operator can log scrap events with quantity and reason
+- Supervisor dashboard shows:
+  - Total scrap per WO
+  - Yield estimate = (produced / (produced + scrap)) when possible
+
+**Acceptance Criteria**
+- Counts persist and show correctly after refresh
+- Scrap totals match events
+
+---
+
+## Milestone 6 — Supervisor Dashboard KPIs (Simple but Real)
+**Dashboard tiles**
+- Active WOs count
+- Completed today count
+- Total downtime today
+- Scrap today
+
+**Visuals (optional)**
+- Bar chart: WOs by status
+- Timeline list: “Last 10 events” (step complete, downtime start/end, WO start/end)
+
+**Acceptance Criteria**
+- KPIs compute from DB accurately
+- Dashboard loads fast and works with empty DB
+
+---
+
+## Milestone 7 — Demo Polish (Optional “Wow”)
+Pick 1–2:
+1) Export WO summary to PDF
+2) “Shift Summary” auto-narrative (non-AI): templates like:
+   - “Line 1 ran WO-10234 for Baby Wipes. Downtime: 42 min (mostly changeover). Scrap: 12 cases.”
+3) AI Shift Summary (if allowed): call local LLM or API (optional)
+
+**Acceptance Criteria**
+- Demo flow is smooth: create WO → run steps → downtime → scrap → supervisor sees KPIs
+
+---
+
+# Non-Goals (v1)
+- No user authentication/permissions (just operator name input)
+- No integration to MES/ERP
+- No complex scheduling/finite capacity planning
+- No full OEE (can be a v2 idea)
+
+---
+
+# Definition of Done
+- Supervisor can create and monitor work orders
+- Operator can execute work orders via step checklist
+- Downtime + scrap are captured and visible
+- App is stable locally and can be demoed end-to-end in < 3 minutes
+
+---
+
+# Test Checklist (Manual)
+1) Create WO → verify steps auto-created
+2) Start WO → status and startTime set
+3) Complete steps → progress updates
+4) Start downtime → cannot start second downtime until ended
+5) End downtime → totals update
+6) Log scrap → totals update
+7) Increment produced → totals update
+8) Complete WO → status Completed and endTime set

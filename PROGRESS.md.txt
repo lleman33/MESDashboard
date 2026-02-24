@@ -1,28 +1,255 @@
-# Project Progress 
+# Project Progress
 
-## Current Status 
-** Active Milestone: ** 
-(none yet)
-
-**State:**  
-Not started / In progress / Blocked / Complete
+## Current Status
+**Active Milestone:** Milestone 7 — Demo Polish (Shift Summary)
+**State:** Complete
 
 ---
 
 ## Completed Milestones
-(None yet)
+- Milestone 0 — Project Skeleton
+- Milestone 1 — Database + Work Orders API
+- Milestone 2 — Supervisor Work Order Board (UI)
+- Milestone 3 — Operator Console: Start + Execute Steps
+- Milestone 4 — Downtime Logging
+- Milestone 5 — Scrap + Production Counts
+- Milestone 6 — Supervisor Dashboard KPIs
+- Milestone 7 — Demo Polish (Shift Summary: Template + AI)
 
 ---
 
 ## Work Log
 > Append entries chronologically. Do not delete past entries.
 
-### YYYY-MM-DD
+### 2026-02-20 (Milestone 0)
 - What was completed:
+  - Created Express backend (`server/`) with `/api/health` endpoint returning `{ ok: true }`
+  - Scaffolded React + Vite frontend (`client/`) with "Wet Wipes Execution Dashboard" heading
+  - Configured Vite proxy to forward `/api` requests to backend on port 3001
+  - Frontend displays API connection status via health check
+  - Added root `package.json` with convenience scripts
+  - Added `.gitignore` (node_modules, dist, *.db, .env)
+  - Verified: server starts, health endpoint responds, frontend builds cleanly
 - Decisions made:
-- Open questions / blockers:
+  - Tech stack confirmed: React + Vite + Express + SQLite (per PLAN.md default)
+  - Backend on port 3001, frontend on port 5173 with proxy
+- Open questions / blockers: None
+
+### 2026-02-20 (Milestone 1)
+- What was completed:
+  - Added Prisma ORM (v5) with SQLite database
+  - Defined schema: WorkOrders, JobSteps, DowntimeEvents, ScrapEvents
+  - Created and applied initial migration
+  - Implemented REST endpoints:
+    - `GET /api/workorders` — list all WOs with job steps
+    - `POST /api/workorders` — create WO + auto-generate 9 wet wipes steps
+    - `GET /api/workorders/:id` — get WO with steps, downtime, scrap
+    - `PATCH /api/workorders/:id` — update status, quantities, timestamps
+  - Verified all endpoints: create, retrieve, update, duplicate rejection
+- Decisions made:
+  - Used Prisma v5 (v7 requires driver adapters, unnecessary complexity for SQLite)
+  - 9 step templates auto-created per work order on POST
+- Open questions / blockers: None
+
+### 2026-02-20 (Milestone 2)
+- What was completed:
+  - Added `react-router-dom` for client-side routing
+  - Created `WorkOrderBoard` component with:
+    - Table showing WO Number, SKU, Line, Status, Progress (% steps complete), Produced/Target
+    - Status filter dropdown (Planned, Running, Paused, Completed, Cancelled)
+    - Line filter dropdown (auto-populated from existing WOs)
+    - SKU search input (searches SKU code and description)
+    - "Create Work Order" button
+  - Created `CreateWorkOrderModal` component with:
+    - Form fields: woNumber, sku, skuDescription, line, targetQuantity
+    - Validation, error handling (including duplicate WO number)
+    - On success: closes modal and refreshes board
+  - Updated `App.jsx` with React Router and header with connection status badge
+  - Clean CSS styling: status badges, progress bars, modal overlay, responsive table
+  - Verified: client builds cleanly, API smoke tests pass
+- Decisions made:
+  - Used modal for Create WO (not a separate page) for quick workflow
+  - WO Detail page deferred to M3 (Operator Console)
+- Open questions / blockers: None
 
 ---
 
+### 2026-02-20 (Milestone 3)
+- What was completed:
+  - Added `PATCH /api/workorders/:id/steps/:stepId` endpoint for step completion (completedBy, completedTime, notes)
+  - Enhanced WO status transitions: start (sets startTime), pause, resume
+  - Created `OperatorSelectWO` component: lists Planned/Running/Paused WOs, operator name input (persisted to localStorage)
+  - Created `OperatorExecution` component: WO header, Start/Pause/Resume buttons, step checklist with Complete Step + optional notes
+  - Added nav bar with Supervisor/Operator tabs using NavLink active styling
+  - Added CSS for operator screens: step cards, detail header, action buttons (success/warning variants)
+  - API verified: create WO, start, complete steps, pause, resume, duplicate step rejection
+  - Client builds cleanly
+- Decisions made:
+  - Operator name stored in localStorage for persistence across sessions
+  - Operator name passed via URL query param to execution page
+  - "Complete Work Order" button only appears when all steps are done
+  - Steps can only be completed when WO status is Running
+- Open questions / blockers: None
+
+---
+
+### 2026-02-20 (Milestone 4)
+- What was completed:
+  - Added `POST /api/workorders/:id/downtime` endpoint — creates downtime event with reason + createdBy
+  - Added `PATCH /api/downtime/:id/end` endpoint — closes an open downtime event
+  - Enforced one open downtime per WO at a time (409 if duplicate)
+  - Validation: only Running WOs can start downtime; already-closed events reject end requests
+  - Added downtime UI to OperatorExecution component:
+    - Reason dropdown (Material Changeover, Jam, QC Hold, Maintenance, Unknown)
+    - "Start Downtime" button (visible when Running, no open downtime)
+    - "End Downtime" button with active downtime indicator (red banner)
+    - Past downtime events list with reason, time range, duration, and operator
+    - Total downtime minutes displayed in section header
+  - Added CSS: downtime section, active downtime banner, reason select, event list
+  - API verified: start, duplicate rejection, end, double-end rejection, WO detail includes events
+  - Client builds cleanly
+- Decisions made:
+  - Downtime controls only appear when WO is Running (or if past events exist)
+  - Active downtime shown as red banner for clear visibility
+  - Duration formatted as "Xh Ym" for longer durations, "X min" for shorter
+- Open questions / blockers: None
+
+---
+
+### 2026-02-20 (Milestone 5)
+- What was completed:
+  - Added `PATCH /api/workorders/:id/produced` endpoint — increments producedQuantity by given amount
+  - Added `POST /api/workorders/:id/scrap` endpoint — logs scrap event with quantity, optional reason, createdBy
+  - Validation: quantity must be > 0, WO must be Running for both endpoints
+  - Added "Production Counts" section to OperatorExecution component:
+    - Summary cards: Produced (x/target), Total Scrap, Yield % (produced / (produced + scrap))
+    - "Add Produced" control: numeric input + button
+    - "Log Scrap" control: quantity input, reason input (optional), button
+    - Scrap events list: quantity, reason, timestamp, operator
+  - Added CSS: production summary stats, control groups, scrap events list
+  - API verified: increment produced (10+5=15), log scrap (3+1=4), yield calc (79%), zero-qty rejection
+  - Client builds cleanly
+- Decisions made:
+  - Production controls only visible when WO is Running (summary visible if any data exists)
+  - Yield shown only when produced + scrap > 0
+  - Scrap reason is optional
+- Open questions / blockers: None
+
+---
+
+### 2026-02-20 (Milestone 6)
+- What was completed:
+  - Added `GET /api/dashboard` endpoint returning all KPI data in one call:
+    - Active WO count (Running + Paused)
+    - Completed today count
+    - Total downtime minutes today (including still-open events)
+    - Total scrap today
+    - WOs grouped by status (for bar chart)
+    - Last 10 events (step completions, downtime start/end, WO start/complete)
+  - Created `SupervisorDashboard` component:
+    - 4 KPI tiles: Active WOs, Completed Today, Downtime Today, Scrap Today
+    - Horizontal bar chart: WO counts by status (CSS-only, no library)
+    - Recent Activity timeline: last 10 events with icons, descriptions, timestamps
+    - Auto-refreshes every 15 seconds
+    - Works correctly with empty DB (shows zeros and "No recent events")
+  - Updated routing: Dashboard is now the default `/` page, WO Board moved to `/workorders`
+  - Updated nav: Dashboard | Work Orders | Operator
+  - Client builds cleanly, API verified with existing test data
+- Decisions made:
+  - Used CSS-only bar chart (no charting library) to keep dependencies minimal
+  - Dashboard auto-refreshes every 15s for near-real-time KPIs
+  - "Today" window uses midnight local server time
+- Open questions / blockers: None
+
+---
+
+### 2026-02-20 (Milestone 7)
+- What was completed:
+  - Added `@anthropic-ai/sdk` and `dotenv` dependencies to server
+  - Added `ANTHROPIC_API_KEY` placeholder to `server/.env`
+  - Added `require('dotenv').config()` at top of `server/index.js`
+  - Added `GET /api/shift-summary` endpoint:
+    - Queries WOs active today (started today OR Running/Paused)
+    - Computes per-WO: downtime minutes, top downtime reason, total scrap
+    - Builds template summary string from per-WO data
+    - Optional `?ai=true` param calls Claude API (claude-sonnet-4-20250514) for AI narrative
+    - Graceful degradation: missing API key returns warning, template still works
+    - Response: `{ woSummaries, templateSummary, aiSummary, aiError }`
+  - Added Shift Summary panel to SupervisorDashboard:
+    - "Generate Shift Summary" button fetches template summary
+    - "Generate AI Summary" button fetches with `?ai=true`
+    - Template summary shown in styled pre block
+    - AI summary shown in blue-accented block
+    - Warning shown if AI unavailable or errors
+  - Added CSS: shift summary panel, buttons, template/AI blocks, warning styles
+  - Client builds cleanly, server syntax validated
+- Decisions made:
+  - Used claude-sonnet-4-20250514 model for AI summaries (fast, capable)
+  - AI is opt-in (separate button), template always available
+  - Shift summary not auto-refreshing (on-demand via button click)
+- Open questions / blockers: None
+
+---
+
+### 2026-02-20 (UI Polish)
+- What was completed:
+  - **Page title**: Changed `<title>` from "client" to "MES Dashboard"
+  - **Favicon**: Created custom factory/gear SVG icon, removed default vite.svg
+  - **Responsive nav**: Added `@media (max-width: 640px)` breakpoint for header wrapping
+  - **Table row click**: WO number is now a Link to operator view (`/operator/:id`)
+  - **Toast notifications**: Installed `react-hot-toast`, added success toasts for all operator actions (step complete, start/pause/resume WO, start/end downtime, add produced, log scrap)
+  - **Dark mode**: Refactored all CSS to use CSS custom properties, added `[data-theme="dark"]` overrides, toggle button in header persists to localStorage
+- Files modified:
+  - `client/index.html` — title + favicon link
+  - `client/public/favicon.svg` — new custom icon
+  - `client/src/index.css` — CSS variables + dark theme
+  - `client/src/App.css` — CSS variables, responsive breakpoint, row click, theme toggle styles
+  - `client/src/App.jsx` — Toaster, dark mode toggle
+  - `client/src/components/SupervisorDashboard.css` — CSS variables
+  - `client/src/components/WorkOrderBoard.jsx` — Link on WO number
+  - `client/src/components/OperatorExecution.jsx` — toast calls
+- Client builds cleanly
+
+### 2026-02-20 (Quick Wins + Medium Effort Features)
+- What was completed:
+  - **Empty State Illustrations**: Styled empty states with icons in WorkOrderBoard, OperatorSelectWO, SupervisorDashboard
+  - **Confirmation Dialogs**: New `ConfirmDialog` component with Escape-to-close. Added to "Complete Work Order" and new "Cancel Work Order" (red btn-danger) actions
+  - **Keyboard Shortcuts**: Escape closes Create WO modal; Enter on operator name focuses first table Open button
+  - **Export to CSV**: "Export CSV" button on Work Order Board downloads filtered WO data as CSV
+  - **OEE Calculation**: Backend computes Availability/Performance/Quality/Overall from Running+Completed WOs. Purple OEE tile on dashboard with A/P/Q sublabel. Responsive grid with auto-fit
+  - **Auto-Complete WO**: `checkAutoComplete()` helper called after step completion and production increment. Auto-sets Completed when all steps done + target met. Frontend shows toast
+  - **Audit Log**: New `AuditLog` Prisma model + migration. `logAudit()` helper called on: status change, step complete, downtime start/end, scrap, auto-complete. Collapsible audit timeline on operator page (purple left border)
+- Files modified:
+  - `client/src/App.css` — empty states, btn-danger, audit log styles
+  - `client/src/components/WorkOrderBoard.jsx` — empty states, CSV export
+  - `client/src/components/OperatorSelectWO.jsx` — empty states, Enter-to-focus
+  - `client/src/components/SupervisorDashboard.jsx` — empty state, OEE tile
+  - `client/src/components/SupervisorDashboard.css` — OEE tile color, responsive grid
+  - `client/src/components/CreateWorkOrderModal.jsx` — Escape-to-close
+  - `client/src/components/ConfirmDialog.jsx` — NEW reusable component
+  - `client/src/components/OperatorExecution.jsx` — confirm dialogs, auto-complete toast, audit log UI
+  - `server/index.js` — OEE calc, checkAutoComplete, logAudit, audit endpoints
+  - `server/prisma/schema.prisma` — AuditLog model
+- Client builds cleanly, server syntax validated, migration applied
+
+### 2026-02-20 (Drag-and-Drop Reorder)
+- What was completed:
+  - Added `sortOrder Int @default(0)` to WorkOrder model + migration
+  - Added `PUT /api/workorders/reorder` endpoint — accepts `{ orderedIds: [...] }`, persists sort order
+  - Updated `GET /api/workorders` to order by `sortOrder` asc (was `createdAt` desc)
+  - New WOs auto-assigned `sortOrder = max + 1` so they appear at the end
+  - Added HTML5 drag-and-drop to WorkOrderBoard:
+    - Grip handle column as first column
+    - Visual feedback: reduced opacity on dragged row, blue top-border on drop target
+    - On drop, calls reorder API; reverts on failure
+    - Drag disabled when filters are active (reorder applies to full list only)
+  - Added drag-and-drop CSS styles
+  - API verified: reorder persists across refreshes
+- Files modified:
+  - `server/prisma/schema.prisma` — sortOrder field
+  - `server/index.js` — reorder endpoint, GET ordering, POST sortOrder
+  - `client/src/components/WorkOrderBoard.jsx` — drag-and-drop handlers + UI
+  - `client/src/App.css` — drag handle, dragging, drag-over styles
+
 ## Next Approved Action
-(None yet — must be explicitly approved)
+(All features complete)

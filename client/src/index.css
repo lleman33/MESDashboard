@@ -1,0 +1,119 @@
+:root {
+  /* Theme Colors — Light */
+  --bg-page: #f8fafc;
+  --bg-card: #fff;
+  --bg-input: #fff;
+  --bg-header: #fff;
+  --bg-hover: #f9fafb;
+  --bg-subtle: #f8fafc;
+  --bg-muted: #f1f5f9;
+  --bg-table-header: #f9fafb;
+
+  --text-primary: #1e293b;
+  --text-secondary: #374151;
+  --text-muted: #6b7280;
+  --text-faint: #94a3b8;
+  --text-nav: #64748b;
+  --text-nav-hover: #1e293b;
+
+  --border-default: #d1d5db;
+  --border-light: #e2e8f0;
+  --border-lighter: #e5e7eb;
+  --border-table: #f3f4f6;
+
+  --accent-blue: #2563eb;
+  --accent-blue-hover: #1d4ed8;
+  --accent-blue-bg: #f0f4ff;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --modal-overlay: rgba(0, 0, 0, 0.4);
+
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color: var(--text-primary);
+  background-color: var(--bg-page);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[data-theme="dark"] {
+  --bg-page: #0f172a;
+  --bg-card: #1e293b;
+  --bg-input: #1e293b;
+  --bg-header: #1e293b;
+  --bg-hover: #334155;
+  --bg-subtle: #1e293b;
+  --bg-muted: #334155;
+  --bg-table-header: #334155;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #e2e8f0;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+  --text-nav: #94a3b8;
+  --text-nav-hover: #f1f5f9;
+
+  --border-default: #475569;
+  --border-light: #334155;
+  --border-lighter: #334155;
+  --border-table: #334155;
+
+  --accent-blue: #3b82f6;
+  --accent-blue-hover: #60a5fa;
+  --accent-blue-bg: rgba(59, 130, 246, 0.15);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --modal-overlay: rgba(0, 0, 0, 0.6);
+}
+
+a {
+  font-weight: 500;
+  color: var(--accent-blue);
+  text-decoration: inherit;
+}
+a:hover {
+  color: var(--accent-blue-hover);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+#root {
+  width: 100%;
+}
+
+h1 {
+  font-size: 3.2em;
+  line-height: 1.1;
+}
+
+button {
+  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: border-color 0.25s, background-color 0.15s;
+}
+button:hover {
+  border-color: var(--accent-blue);
+  background-color: var(--accent-blue-bg);
+}
+button:focus,
+button:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+}

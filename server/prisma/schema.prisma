@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model WorkOrder {
+  id               Int              @id @default(autoincrement())
+  woNumber         String           @unique
+  sku              String
+  skuDescription   String
+  line             String
+  targetQuantity   Int
+  producedQuantity Int              @default(0)
+  status           String           @default("Planned")
+  sortOrder        Int              @default(0)
+  startTime        DateTime?
+  endTime          DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  jobSteps         JobStep[]
+  downtimeEvents   DowntimeEvent[]
+  scrapEvents      ScrapEvent[]
+  auditLogs        AuditLog[]
+}
+
+model JobStep {
+  id            Int       @id @default(autoincrement())
+  workOrderId   Int
+  sequence      Int
+  name          String
+  status        String    @default("Pending")
+  completedBy   String?
+  completedTime DateTime?
+  notes         String?
+  workOrder     WorkOrder @relation(fields: [workOrderId], references: [id])
+}
+
+model DowntimeEvent {
+  id          Int       @id @default(autoincrement())
+  workOrderId Int
+  reason      String
+  startTime   DateTime  @default(now())
+  endTime     DateTime?
+  createdBy   String
+  workOrder   WorkOrder @relation(fields: [workOrderId], references: [id])
+}
+
+model ScrapEvent {
+  id          Int      @id @default(autoincrement())
+  workOrderId Int
+  quantity    Int
+  reason      String?
+  createdAt   DateTime @default(now())
+  createdBy   String
+  workOrder   WorkOrder @relation(fields: [workOrderId], references: [id])
+}
+
+model AuditLog {
+  id          Int      @id @default(autoincrement())
+  workOrderId Int
+  action      String
+  detail      String?
+  performedBy String?
+  createdAt   DateTime @default(now())
+  workOrder   WorkOrder @relation(fields: [workOrderId], references: [id])
+}
